@@ -189,6 +189,14 @@ Boot 2.7.18's own BOM (verified with a control build); the BOM cannot enforce do
   `log4j-core` is on the annotation-processor path, pass `-Alog4j.graalvm.groupId=... -Alog4j.graalvm.artifactId=...` to silence the GraalVM processor.
 * **Boot fork only.** Boot's own `SpringBootPropertySource` test trips on the new default method `PropertySource.getPropertyNames()` of log4j2 2.25.x (T-4.5.14);
   no runtime effect for applications.
+* **Apache Kafka 3.9.2 and `@EmbeddedKafka` (T-6.1.5, test scope).** `kafka.version` is bumped from 3.1.2 to 3.9.2 (Java 8, `slf4j-api:1.7.36`, resolves 8 CVEs).
+  Production `spring-kafka 2.8.11` has zero missing class/member references against `kafka-clients 3.9.2` (verified on JDK 8). However, `spring-kafka-test 2.8.11`'s
+  `@EmbeddedKafka` invokes internal Kafka 3.1 Scala broker APIs (`org.apache.kafka.server.util.MockTime`) that moved in Kafka 3.9 (`kafka_2.13:3.9.2`). Test suites
+  using `@EmbeddedKafka` should migrate to Testcontainers Kafka (recommended) or override `kafka.version` in test builds only.
+* **Apache HttpClient 5.6.5 and `httpclient5-win` (T-6.1.5).** `httpclient5-win` was dropped upstream before 5.6.5; both `lts-dependencies` and `lts-starter-parent`
+  keep `httpclient5-win` at Boot 2.7.18's `5.1.4` while bumping `httpclient5`, `httpclient5-cache`, and `httpclient5-fluent` to `5.6.5` (with `httpcore5*` `5.4.4`).
+* **H2 2.2.224 (T-6.1.5).** Last Java 8 release (2.3+ requires Java 11; fixes CVE-2022-45868). Verified with Boot 2.7.18 Data JPA / Hibernate 5.6 on JDK 8;
+  consumers with custom H2 2.1 SQL scripts should check H2 2.2's stricter reserved-keyword / compatibility-mode rules.
 
 ## Verification (Docker only)
 

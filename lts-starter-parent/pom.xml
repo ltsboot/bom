@@ -75,6 +75,30 @@
     <jakarta-mail.version>1.6.8</jakarta-mail.version>
     <!-- T-4.6: CVE-2025-7962 (SMTP CR/LF injection) is fixed in the implementation com.sun.mail:jakarta.mail, which Boot versions with sun-mail.version (spring-boot-starter-mail depends on it; only the API was bumped before) -->
     <sun-mail.version>1.6.8</sun-mail.version>
+    <!-- ADR-016 (T-6.1.5): fixes CVE-2024-1597 (CRITICAL), CVE-2026-42198 (HIGH) -->
+    <postgresql.version>42.7.15</postgresql.version>
+    <!-- ADR-016 (T-6.1.5): MySQL Connector/J 8.4 LTS, Java 8; fixes CVE-2023-22102 (HIGH) -->
+    <mysql.version>8.4.0</mysql.version>
+    <!-- ADR-016 (T-6.1.5): Java 8; fixes 9 MariaDB JDBC CVEs (CVE-2026-55856/-55857/-55858/-61700/-119210/-119276/-119279/-119280/-119281) -->
+    <mariadb.version>3.5.11</mariadb.version>
+    <!-- ADR-016 (T-6.1.5): official Java 8 security release; fixes CVE-2025-59250 (HIGH) -->
+    <mssql-jdbc.version>10.2.4.jre8</mssql-jdbc.version>
+    <!-- ADR-016 (T-6.1.5): Java 8, optional slf4j-api 1.7.36; fixes CVE-2023-32697 (CRITICAL) -->
+    <sqlite-jdbc.version>3.54.1.0</sqlite-jdbc.version>
+    <!-- ADR-016 (T-6.1.5): last Java 8 line (2.3+ is Java 11); fixes CVE-2022-45868 (HIGH) -->
+    <h2.version>2.2.224</h2.version>
+    <!-- ADR-016 (T-6.1.5): Java 8, slf4j-api 1.7.36; fixes 8 Apache Kafka CVEs (CVE-2023-25194, CVE-2024-31141/-56128, CVE-2025-27817/-27818/-27819, CVE-2026-33558/-35554) -->
+    <kafka.version>3.9.2</kafka.version>
+    <!-- ADR-016 (T-6.1.5): Java 8; fixes CVE-2026-54399 (HIGH), CVE-2026-54428 (HIGH) -->
+    <httpcore5.version>5.4.4</httpcore5.version>
+    <!-- ADR-016 (T-6.1.5): Java 8, slf4j-api 1.7.36; fixes CVE-2026-64607 (MEDIUM); httpclient5-win stays on Boot 5.1.4 -->
+    <httpclient5.version>5.6.5</httpclient5.version>
+    <!-- ADR-016 (T-6.1.5): Java 8; fixes CVE-2025-48924 (MEDIUM) -->
+    <commons-lang3.version>3.20.0</commons-lang3.version>
+    <!-- ADR-016 (T-6.1.5): last Java 8 line (5.4+/5.7.0 need Java 17); fixes CVE-2023-45859 (HIGH), CVE-2023-45860 (MEDIUM) -->
+    <hazelcast.version>5.3.8</hazelcast.version>
+    <!-- ADR-016 (T-6.1.5): Java 8; fixes CVE-2023-50291/-50292/-50298/-50386 (HIGH); solr-solrj OSV-clean -->
+    <solr.version>8.11.4</solr.version>
     <!-- ADR-004 s6: transitive of spring-security-oauth2-jose -->
     <nimbus-jose-jwt.version>9.48</nimbus-jose-jwt.version>
     <!-- ADR-004 s6: transitive of elasticsearch-java -->
@@ -139,6 +163,11 @@
         <groupId>org.jboss.xnio</groupId>
         <artifactId>xnio-nio</artifactId>
         <version>${xnio.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.httpcomponents.client5</groupId>
+        <artifactId>httpclient5-win</artifactId>
+        <version>5.1.4</version>
       </dependency>
       <dependency>
         <groupId>org.quartz-scheduler</groupId>

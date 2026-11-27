@@ -44,6 +44,19 @@ OVERRIDES = [
     ("sun-mail.version", "1.6.8",
      "T-4.6: CVE-2025-7962 (SMTP CR/LF injection) is fixed in the implementation com.sun.mail:jakarta.mail, which Boot versions "
      "with sun-mail.version (spring-boot-starter-mail depends on it; only the API was bumped before)"),
+    # T-6.1.5 / ADR-016: BOM-wide third-party compatible bumps (Java 8, ADR-010 safe)
+    ("postgresql.version", "42.7.15", "ADR-016 (T-6.1.5): fixes CVE-2024-1597 (CRITICAL), CVE-2026-42198 (HIGH)"),
+    ("mysql.version", "8.4.0", "ADR-016 (T-6.1.5): MySQL Connector/J 8.4 LTS, Java 8; fixes CVE-2023-22102 (HIGH)"),
+    ("mariadb.version", "3.5.11", "ADR-016 (T-6.1.5): Java 8; fixes 9 MariaDB JDBC CVEs (CVE-2026-55856/-55857/-55858/-61700/-119210/-119276/-119279/-119280/-119281)"),
+    ("mssql-jdbc.version", "10.2.4.jre8", "ADR-016 (T-6.1.5): official Java 8 security release; fixes CVE-2025-59250 (HIGH)"),
+    ("sqlite-jdbc.version", "3.54.1.0", "ADR-016 (T-6.1.5): Java 8, optional slf4j-api 1.7.36; fixes CVE-2023-32697 (CRITICAL)"),
+    ("h2.version", "2.2.224", "ADR-016 (T-6.1.5): last Java 8 line (2.3+ is Java 11); fixes CVE-2022-45868 (HIGH)"),
+    ("kafka.version", "3.9.2", "ADR-016 (T-6.1.5): Java 8, slf4j-api 1.7.36; fixes 8 Apache Kafka CVEs (CVE-2023-25194, CVE-2024-31141/-56128, CVE-2025-27817/-27818/-27819, CVE-2026-33558/-35554)"),
+    ("httpcore5.version", "5.4.4", "ADR-016 (T-6.1.5): Java 8; fixes CVE-2026-54399 (HIGH), CVE-2026-54428 (HIGH)"),
+    ("httpclient5.version", "5.6.5", "ADR-016 (T-6.1.5): Java 8, slf4j-api 1.7.36; fixes CVE-2026-64607 (MEDIUM); httpclient5-win stays on Boot 5.1.4"),
+    ("commons-lang3.version", "3.20.0", "ADR-016 (T-6.1.5): Java 8; fixes CVE-2025-48924 (MEDIUM)"),
+    ("hazelcast.version", "5.3.8", "ADR-016 (T-6.1.5): last Java 8 line (5.4+/5.7.0 need Java 17); fixes CVE-2023-45859 (HIGH), CVE-2023-45860 (MEDIUM)"),
+    ("solr.version", "8.11.4", "ADR-016 (T-6.1.5): Java 8; fixes CVE-2023-50291/-50292/-50298/-50386 (HIGH); solr-solrj OSV-clean"),
 ]
 # properties Boot 2.7.18 does not have (transitive-only artifacts, ADR-004 section 6)
 NEW_PROPS = [
@@ -83,6 +96,10 @@ NEW_DEPS = [  # (groupId, artifactId, version property, exclusions)
 # Boot entries that need an ADDED exclusion (they are re-declared with the extra exclusions)
 EXTRA_EXCLUSIONS = {
     ("org.quartz-scheduler", "quartz"): [("com.mchange", "mchange-commons-java")],
+}
+# Sub-artifacts removed upstream in the bumped minor: keep Boot's original version so neither BOM nor parent points to a 404
+PIN_AT_BOOT_VERSION = {
+    ("org.apache.httpcomponents.client5", "httpclient5-win"): "5.1.4",
 }
 LICENSE = """<!--
   Copyright 2026 the ltsboot contributors.
@@ -144,6 +161,8 @@ def main(boot_pom, out):
     dm = []
     for p, _, _ in OVERRIDES:
         for e in by_prop.get(p, []):
+            if (e["g"], e["a"]) in PIN_AT_BOOT_VERSION:
+                continue
             e = dict(e)
             e["ex"] = e["ex"] + EXTRA_EXCLUSIONS.get((e["g"], e["a"]), [])
             dm.append((p, e))
@@ -207,6 +226,8 @@ def main(boot_pom, out):
     # Boot reads these properties inside its own BOM (spring-boot-dependencies), so a property override is all that is needed
     # for the entries Boot already manages. Only NEW entries and exclusions are re-declared here.
     parent_dm = [e for e in new_entries]
+    for (pg, pa), pv in sorted(PIN_AT_BOOT_VERSION.items()):
+        parent_dm.append(dict(g=pg, a=pa, v=pv, t="", c="", s="", ex=[]))
     for _, e in dm:
         if (e["g"], e["a"]) in EXTRA_EXCLUSIONS:
             parent_dm.append(e)
