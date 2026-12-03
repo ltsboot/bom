@@ -57,6 +57,8 @@ OVERRIDES = [
     ("commons-lang3.version", "3.20.0", "ADR-016 (T-6.1.5): Java 8; fixes CVE-2025-48924 (MEDIUM)"),
     ("hazelcast.version", "5.3.8", "ADR-016 (T-6.1.5): last Java 8 line (5.4+/5.7.0 need Java 17); fixes CVE-2023-45859 (HIGH), CVE-2023-45860 (MEDIUM)"),
     ("solr.version", "8.11.4", "ADR-016 (T-6.1.5): Java 8; fixes CVE-2023-50291/-50292/-50298/-50386 (HIGH); solr-solrj OSV-clean"),
+    # T-3.8.1 / T-R2.1: test-scope XMLUnit2 bump
+    ("xmlunit2.version", "2.10.0", "T-3.8.1 (T-R2.1): Java 7/8 bytecode; fixes CVE-2024-31573 (MEDIUM); test-scope (spring-boot-starter-test)"),
 ]
 # properties Boot 2.7.18 does not have (transitive-only artifacts, ADR-004 section 6)
 NEW_PROPS = [
@@ -82,6 +84,9 @@ NEW_PROPS.append(("jackson-module-kotlin.version", "2.17.3",
      "T-4.5.10: jackson-module-kotlin 2.18.x ships Kotlin 1.8.0 metadata, which the Kotlin 1.6.21 compiler of Boot 2.7 cannot read (every "
      "Kotlin 1.6 module that has it on the compile classpath fails). 2.17.3 ships 1.7.1 metadata (readable by 1.6.x) and runs on "
      "jackson-databind/-core 2.18.12 (verified with the webflux-kotlin-coroutines compat app). No CVE is open against this module"))
+NEW_PROPS.append(("snappy-java.version", "1.1.10.12",
+     "T-11.5 (T-R2.1): transitive of kafka-clients 3.9.2 (which pulls 1.1.10.5); fixes CVE-2026-93451 (HIGH), CVE-2026-108106 (HIGH), "
+     "CVE-2026-116590 (MEDIUM)"))
 NEW_DEPS = [  # (groupId, artifactId, version property, exclusions)
     ("com.nimbusds", "nimbus-jose-jwt", "nimbus-jose-jwt.version", []),
     ("org.eclipse.parsson", "parsson", "parsson.version", []),
@@ -92,6 +97,7 @@ NEW_DEPS = [  # (groupId, artifactId, version property, exclusions)
     ("com.fasterxml.jackson.module", "jackson-module-kotlin", "jackson-module-kotlin.version", []),
     ("org.jboss.xnio", "xnio-api", "xnio.version", []),
     ("org.jboss.xnio", "xnio-nio", "xnio.version", []),
+    ("org.xerial.snappy", "snappy-java", "snappy-java.version", []),
 ]
 # Boot entries that need an ADDED exclusion (they are re-declared with the extra exclusions)
 EXTRA_EXCLUSIONS = {

@@ -92,9 +92,9 @@ configurations.configureEach {
 | Log4j2 / Logback | 2.17.2 / 1.2.12 | 2.25.5 / 1.2.13 | `log4j2.version`, `logback.version` |
 | log4j-to-slf4j (the bridge in `spring-boot-starter-logging`) | 2.17.2 | **2.21.1** (not 2.25.5) | `log4j-to-slf4j.version` (new) |
 | graphql-java | 18.5 | 19.11 | `graphql-java.version` |
-| FreeMarker, AssertJ, jakarta.mail | 2.3.32, 3.22.0, 1.6.7 | 2.3.35, 3.27.7, 1.6.8 | `freemarker.version`, `assertj.version`, `jakarta-mail.version` |
+| FreeMarker, AssertJ, jakarta.mail, XmlUnit2 | 2.3.32, 3.22.0, 1.6.7, 2.9.1 | 2.3.35, 3.27.7, 1.6.8, 2.10.0 | `freemarker.version`, `assertj.version`, `jakarta-mail.version`, `xmlunit2.version` |
 | nimbus-jose-jwt (transitive) | 9.22 | 9.48 | `nimbus-jose-jwt.version` (new managed entry) |
-| parsson, commons-beanutils (transitive) | 1.0.0, 1.9.4 | 1.0.5, 1.11.0 | `parsson.version`, `commons-beanutils.version` (new) |
+| parsson, commons-beanutils, snappy-java (transitive) | 1.0.0, 1.9.4, 1.1.8.4 (1.1.10.5 via Kafka 3.9.2) | 1.0.5, 1.11.0, 1.1.10.12 | `parsson.version`, `commons-beanutils.version`, `snappy-java.version` (new) |
 | lz4-java (Kafka, Elasticsearch) | `org.lz4:lz4-java` 1.8.0 | `at.yawk.lz4:lz4-java` 1.11.4 | `lz4-java.version` (new; groupId change) |
 | mchange-commons-java (via Quartz) | 0.2.15 | excluded from `quartz` | - |
 
@@ -197,6 +197,8 @@ Boot 2.7.18's own BOM (verified with a control build); the BOM cannot enforce do
   keep `httpclient5-win` at Boot 2.7.18's `5.1.4` while bumping `httpclient5`, `httpclient5-cache`, and `httpclient5-fluent` to `5.6.5` (with `httpcore5*` `5.4.4`).
 * **H2 2.2.224 (T-6.1.5).** Last Java 8 release (2.3+ requires Java 11; fixes CVE-2022-45868). Verified with Boot 2.7.18 Data JPA / Hibernate 5.6 on JDK 8;
   consumers with custom H2 2.1 SQL scripts should check H2 2.2's stricter reserved-keyword / compatibility-mode rules.
+* **XMLUnit2 2.10.0 (T-3.8.1 / T-R2.1, test scope).** Fixes CVE-2024-31573 by disabling XSLT extension functions by default in `Transform`/`Jaxp` helpers; tests relying on custom XSLT extension functions must opt in explicitly.
+* **snappy-java 1.1.10.12 (T-11.5 / T-R2.1).** Overrides the `1.1.10.5` pulled transitively by `kafka-clients 3.9.2` to fix CVE-2026-93451, CVE-2026-108106, and CVE-2026-116590.
 
 ## Verification (Docker only)
 

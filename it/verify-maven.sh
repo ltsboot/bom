@@ -54,10 +54,13 @@ for app in parent bom; do
   expect $app 'xnio-nio:jar:3\.8\.14\.Final|xnio-api:jar:3\.8\.14\.Final' 'xnio 3.8.14 (T-4.5.15)'
   expect $app 'com\.sun\.mail:jakarta\.mail:jar:1\.6\.8' 'com.sun.mail:jakarta.mail 1.6.8 (CVE-2025-7962, implementation)'
   expect $app 'org\.apache\.kafka:kafka-clients:jar:3\.9\.2' 'kafka-clients 3.9.2 (T-6.1.5 / ADR-016)'
+  expect $app 'org\.xerial\.snappy:snappy-java:jar:1\.1\.10\.12' 'snappy-java 1.1.10.12 (T-11.5 / T-R2.1)'
+  expect $app 'org\.xmlunit:xmlunit-core:jar:2\.10\.0' 'xmlunit-core 2.10.0 (T-3.8.1 / T-R2.1)'
 done
 expect control 'org\.lz4:lz4-java:jar:1\.8\.0' 'control still has org.lz4:lz4-java 1.8.0 (sanity)'
 expect control 'mchange-commons-java' 'control still has mchange-commons-java (sanity)'
 expect control 'jackson-databind:jar:2\.13\.5' 'control still has jackson 2.13.5 (sanity)'
+expect control 'org\.xmlunit:xmlunit-core:jar:2\.9\.1' 'control still has xmlunit-core 2.9.1 (sanity)'
 expect logging 'log4j-to-slf4j:jar:2\.21\.1' 'logging: log4j-to-slf4j 2.21.1 (declares slf4j-api 1.7)'
 expect logging 'log4j-api:jar:2\.25\.5' 'logging: log4j-api 2.25.5'
 expect logging 'slf4j-api:jar:1\.7\.36' 'logging: slf4j-api 1.7.36'
