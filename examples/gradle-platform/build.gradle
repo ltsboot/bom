@@ -24,7 +24,7 @@ java {
 
 dependencies {
 	// 1. The platform: every version below comes from here (it imports Boot 2.7.18's own BOM last).
-	implementation platform('io.github.ltsboot:lts-dependencies:2.7.18.1')
+	implementation platform('io.github.ltsboot:lts-dependencies:2.7.18.2')
 
 	// 2. Normal Boot starters, no versions.
 	implementation 'org.springframework.boot:spring-boot-starter-web'

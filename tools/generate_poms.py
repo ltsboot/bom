@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 
 NS = "http://maven.apache.org/POM/4.0.0"
 Q = "{%s}" % NS
-VERSION = "2.7.18.1"
+VERSION = "2.7.18.2"
 BOOT = "2.7.18"
 
 # property (same name Boot uses) -> (version, comment)

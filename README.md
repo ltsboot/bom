@@ -4,13 +4,15 @@
 -->
 # lts-bom
 
-Two Maven artifacts (groupId `io.github.ltsboot`, version `2.7.18.1`) that keep a **Spring Boot 2.7.18** application on
+Two Maven artifacts (groupId `io.github.ltsboot`, version `2.7.18.2`) that keep a **Spring Boot 2.7.18** application on
 patched versions of Spring and of its third-party dependencies, without forking Boot itself:
 
 | Artifact | What it is | Use it when |
 |---|---|---|
-| `lts-dependencies` | Importable BOM. Imports the patched BOMs/entries first and **Boot 2.7.18's own BOM last**, so one import replaces `spring-boot-dependencies`. | Maven without the Boot parent, or Gradle (`platform(...)`). |
-| `lts-starter-parent` | Maven parent: `spring-boot-starter-parent:2.7.18` (plugin management, Java 8, UTF-8, resource filtering) plus the same overrides. | Maven applications that use `spring-boot-starter-parent` today: change only the `<parent>`. |
+| `lts-dependencies` | Importable BOM. Imports the patched BOMs/entries first and **Boot 2.7.18's own BOM last**, so one import replaces `spring-boot-dependencies`. | Maven without the Boot parent, or Gradle (`platform(...)`), on top of **OSS Spring Boot 2.7.18**. |
+| `lts-starter-parent` | Maven parent: `spring-boot-starter-parent:2.7.18` (plugin management, Java 8, UTF-8, resource filtering) plus the same overrides. | Maven applications on **OSS Spring Boot 2.7.18** that want patched libraries only: change only the `<parent>`. |
+
+> **Boot fork `2.7.18.2` users do not need `lts-bom`.** Starting with `2.7.18.2`, the Boot fork (`io.github.ltsboot.boot:spring-boot-dependencies:2.7.18.2` / `spring-boot-starter-parent:2.7.18.2`, or the relocated `org.springframework.boot:*:2.7.18.2`) carries all of the same Boot-managed third-party versions (Tomcat, Netty, Undertow, Jetty, Jackson, Log4j2, Kafka clients, JDBC drivers, XmlUnit2, …) alongside the forked Spring Framework `5.3.39.1` and Spring Security `5.7.14.1`. `lts-starter-parent` and `lts-dependencies` intentionally keep OSS Spring Boot `2.7.18` as their base for consumers who want third-party/OSS-Spring version bumps without adopting the Boot fork. (Only the 6 unmanaged transitive-only overrides — `snappy-java 1.1.10.12`, `nimbus-jose-jwt 9.48`, `parsson 1.0.5`, `commons-beanutils 1.11.0`, and `lz4-java` — are declared solely in `lts-bom`.)
 
 ltsboot is an independent project. It is **not affiliated with, endorsed by or sponsored by Broadcom Inc. or VMware**; "Spring"
 is a trademark of its owner and is used here only to describe compatibility. License: Apache-2.0 (`LICENSE`).
@@ -24,7 +26,7 @@ accepted by the maintainer on 2026-11-19. `tools/generate_poms.py` holds the one
 <parent>
   <groupId>io.github.ltsboot</groupId>
   <artifactId>lts-starter-parent</artifactId>
-  <version>2.7.18.1</version>
+  <version>2.7.18.2</version>
   <relativePath/>
 </parent>
 ```
@@ -36,7 +38,7 @@ accepted by the maintainer on 2026-11-19. `tools/generate_poms.py` holds the one
 <dependencyManagement><dependencies>
   <dependency>
     <groupId>io.github.ltsboot</groupId><artifactId>lts-dependencies</artifactId>
-    <version>2.7.18.1</version><type>pom</type><scope>import</scope>
+    <version>2.7.18.2</version><type>pom</type><scope>import</scope>
   </dependency>
 </dependencies></dependencyManagement>
 ```
@@ -49,9 +51,9 @@ compat apps (`state/compat/T-4.5-ltsbom.md` of the ltsboot workspace):
 
 | How | Versions in conflict with a transitive request | Use it when |
 |---|---|---|
-| `io.spring.dependency-management` + `mavenBom('io.github.ltsboot:lts-dependencies:2.7.18.1')` | **The managed version wins** (same as Maven and as Boot's own plugin behaviour). Override with `ext['jackson-bom.version'] = ...` / `gradle.properties`. | Boot Gradle plugin users (recommended; the compat apps use it). |
-| `implementation enforcedPlatform('io.github.ltsboot:lts-dependencies:2.7.18.1')` | The managed version wins. | No dependency-management plugin, but the Boot-style "managed wins" semantics. |
-| `implementation platform('io.github.ltsboot:lts-dependencies:2.7.18.1')` | **The highest version wins**, so a library that requests a newer version than the BOM manages evicts the managed one (see "Behaviour changes", Gradle). | Libraries and Java apps; `examples/gradle-platform/` (verified on 7.6.3). **Not for Kotlin 1.6 modules**: `jackson-databind` 2.18's Gradle metadata re-imports `jackson-bom` 2.18.12 (evicting the `jackson-module-kotlin` 2.17.3 pin) and `jackson-module-kotlin` pulls Kotlin 1.8 stdlib: the `webflux-kotlin-coroutines` app fails to compile in this mode (and passes in the other two). |
+| `io.spring.dependency-management` + `mavenBom('io.github.ltsboot:lts-dependencies:2.7.18.2')` | **The managed version wins** (same as Maven and as Boot's own plugin behaviour). Override with `ext['jackson-bom.version'] = ...` / `gradle.properties`. | Boot Gradle plugin users (recommended; the compat apps use it). |
+| `implementation enforcedPlatform('io.github.ltsboot:lts-dependencies:2.7.18.2')` | The managed version wins. | No dependency-management plugin, but the Boot-style "managed wins" semantics. |
+| `implementation platform('io.github.ltsboot:lts-dependencies:2.7.18.2')` | **The highest version wins**, so a library that requests a newer version than the BOM manages evicts the managed one (see "Behaviour changes", Gradle). | Libraries and Java apps; `examples/gradle-platform/` (verified on 7.6.3). **Not for Kotlin 1.6 modules**: `jackson-databind` 2.18's Gradle metadata re-imports `jackson-bom` 2.18.12 (evicting the `jackson-module-kotlin` 2.17.3 pin) and `jackson-module-kotlin` pulls Kotlin 1.8 stdlib: the `webflux-kotlin-coroutines` app fails to compile in this mode (and passes in the other two). |
 
 Gradle applies the Maven `<exclusions>` the BOM declares on an entry (the `mchange-commons-java` exclusion on Quartz works with a plain
 `platform(...)`).
@@ -115,8 +117,7 @@ Set them in the application POM (parent users) or in `gradle.properties` (`ext[.
 
 ### Fork versions
 
-The defaults use the plain OSS Spring releases (`5.3.39`, `5.7.14`), which exist on Maven Central. The ltsboot forks carry the extra
-CVE backports under `5.3.39.1` / `5.7.14.1` (ADR-002); they are not published yet, so they are an opt-in until then.
+The defaults use the plain OSS Spring releases (`5.3.39`, `5.7.14`) on top of OSS Spring Boot `2.7.18`, which all resolve directly from Maven Central under `org.springframework*`. If you want the ltsboot Spring CVE backports (`5.3.39.1`, `5.7.14.1`, `2.7.18.2`), consume the Boot fork `2.7.18.2` directly (either via the internal relocator or directly from Maven Central under `io.github.ltsboot.boot`): it already carries the same Boot-managed third-party versions, so you do not need `lts-bom` alongside it.
 
 ### lz4-java (deviation from the literal ADR-004 wording)
 

@@ -11,7 +11,7 @@ plugins {
 }
 
 def mode = findProperty('bomMode') ?: 'platform'
-def bom = mode == 'boot' ? 'org.springframework.boot:spring-boot-dependencies:2.7.18' : 'io.github.ltsboot:lts-dependencies:2.7.18.1'
+def bom = mode == 'boot' ? 'org.springframework.boot:spring-boot-dependencies:2.7.18' : 'io.github.ltsboot:lts-dependencies:2.7.18.2'
 
 subprojects {
 	apply plugin: 'java'
